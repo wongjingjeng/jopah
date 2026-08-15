@@ -48,10 +48,11 @@
   }
   .score-item { text-align: center; }
   .score-label { font-size: 0.75rem; color: var(--muted); }
-  .score-value { font-size: 1.3rem; font-weight: bold; color: var(--accent); }
+  .score-value { font-size: 1.3rem; font-weight: bold; color: var(--accent); font-variant-numeric: tabular-nums; }
 
   .board-wrap {
     position: relative;
+    width: min(416px, calc(100vw - 32px));
     border-radius: 14px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(0,0,0,0.45);
@@ -60,6 +61,9 @@
   }
   canvas {
     display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
     background: #131722;
     border-radius: 8px;
     touch-action: none;
