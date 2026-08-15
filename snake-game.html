@@ -128,7 +128,7 @@
 <body>
 
 <h1>🐍 贪吃蛇</h1>
-<div class="subtitle">用方向键 / WASD 或下方按钮控制，吃食物变长！</div>
+<div class="subtitle">手指按住画面拖动，蛇头会跟着走；也可用方向键 / WASD 或下方按钮</div>
 
 <div class="scoreboard">
   <div class="score-item">
@@ -183,7 +183,7 @@
   let best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10);
   bestEl.textContent = best;
 
-  let snake, direction, nextDirection, food, score, running, paused, tickMs, timer;
+  let snake, direction, nextDirection, food, score, running, paused, tickMs, timer, touchTarget;
 
   function resetState() {
     snake = [
@@ -196,6 +196,7 @@
     score = 0;
     tickMs = 140;
     paused = false;
+    touchTarget = null;
     scoreEl.textContent = score;
     placeFood();
   }
@@ -262,8 +263,35 @@
     nextDirection = dir;
   }
 
+  function getCanvasPoint(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  // Steers the snake head toward wherever the finger/pointer currently is,
+  // recomputed every tick so the head continuously chases the touch point.
+  function steerTowardTouch() {
+    if (!touchTarget || !running || paused) return;
+    const head = snake[0];
+    const headPx = { x: head.x * CELL + CELL / 2, y: head.y * CELL + CELL / 2 };
+    const dx = touchTarget.x - headPx.x;
+    const dy = touchTarget.y - headPx.y;
+    if (Math.abs(dx) < CELL / 2 && Math.abs(dy) < CELL / 2) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+      setDirection(dx > 0 ? 'right' : 'left');
+    } else {
+      setDirection(dy > 0 ? 'down' : 'up');
+    }
+  }
+
   function update() {
     if (paused) return;
+    steerTowardTouch();
     direction = nextDirection;
     const delta = DELTA[direction];
     const head = { x: snake[0].x + delta.x, y: snake[0].y + delta.y };
@@ -340,25 +368,28 @@
   document.getElementById('btnLeft').addEventListener('click', () => setDirection('left'));
   document.getElementById('btnRight').addEventListener('click', () => setDirection('right'));
 
-  let touchStart = null;
+  // Drag your finger (or mouse) anywhere on the board and the snake head
+  // steers toward that point continuously, instead of discrete swipes.
+  function handlePointerMove(clientX, clientY) {
+    touchTarget = getCanvasPoint(clientX, clientY);
+  }
+
   canvas.addEventListener('touchstart', (e) => {
     const t = e.touches[0];
-    touchStart = { x: t.clientX, y: t.clientY };
-  }, { passive: true });
-  canvas.addEventListener('touchend', (e) => {
-    if (!touchStart) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchStart.x;
-    const dy = t.clientY - touchStart.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) {
-      if (Math.abs(dx) > Math.abs(dy)) {
-        setDirection(dx > 0 ? 'right' : 'left');
-      } else {
-        setDirection(dy > 0 ? 'down' : 'up');
-      }
-    }
-    touchStart = null;
-  }, { passive: true });
+    if (t) handlePointerMove(t.clientX, t.clientY);
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    if (t) handlePointerMove(t.clientX, t.clientY);
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => { touchTarget = null; }, { passive: true });
+
+  let mouseDown = false;
+  canvas.addEventListener('mousedown', (e) => { mouseDown = true; handlePointerMove(e.clientX, e.clientY); });
+  canvas.addEventListener('mousemove', (e) => { if (mouseDown) handlePointerMove(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { mouseDown = false; touchTarget = null; });
 
   startBtn.addEventListener('click', startGame);
   restartBtn.addEventListener('click', startGame);
