@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UNO</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1>UNO</h1>
+      <div class="topbar-actions">
+        <span id="direction-indicator" class="direction" title="Turn direction">⟳</span>
+        <button id="new-game-btn" class="btn">New Game</button>
+      </div>
+    </header>
+
+    <div id="board">
+      <div class="bot-row" id="bot-row"></div>
+
+      <div class="mid-row">
+        <div class="pile-area">
+          <div class="pile draw-pile" id="draw-pile" title="Draw a card">
+            <span class="pile-count" id="draw-count"></span>
+          </div>
+          <div class="pile discard-pile" id="discard-pile"></div>
+        </div>
+        <div class="current-color" id="current-color-indicator"></div>
+      </div>
+
+      <div class="log" id="log"></div>
+
+      <div class="player-area">
+        <div class="player-header">
+          <span id="player-label">Your Hand</span>
+          <button id="uno-btn" class="btn uno-btn hidden">UNO!</button>
+        </div>
+        <div class="hand" id="player-hand"></div>
+      </div>
+    </div>
+
+    <div id="color-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>Choose a color</h2>
+        <div class="color-choices">
+          <button class="color-choice red" data-color="red"></button>
+          <button class="color-choice yellow" data-color="yellow"></button>
+          <button class="color-choice green" data-color="green"></button>
+          <button class="color-choice blue" data-color="blue"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay" class="modal hidden">
+      <div class="modal-content">
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-text"></p>
+        <button id="overlay-btn" class="btn">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
