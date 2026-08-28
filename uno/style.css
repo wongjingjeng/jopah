@@ -1,0 +1,291 @@
+:root {
+  --red: #e53935;
+  --yellow: #fdd835;
+  --green: #43a047;
+  --blue: #1e88e5;
+  --wild: #2b2b2b;
+  --bg: #0d5c3f;
+  --panel: #0a4a32;
+  --card-radius: 10px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: radial-gradient(circle at top, #0f6b48, #073a27 75%);
+  color: #f5f5f5;
+  min-height: 100vh;
+}
+
+#app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.topbar h1 {
+  margin: 0;
+  letter-spacing: 2px;
+  font-size: 28px;
+  text-shadow: 2px 2px 0 var(--red), -2px -2px 0 var(--blue);
+}
+
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+.direction {
+  font-size: 24px;
+  display: inline-block;
+  transition: transform 0.3s;
+}
+.direction.reversed { transform: scaleX(-1); }
+
+.btn {
+  background: #fff;
+  color: #222;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.btn:hover { transform: translateY(-1px); background: #eee; }
+.btn:active { transform: translateY(0); }
+
+#board {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.25);
+}
+
+.bot-row {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.bot {
+  background: rgba(0,0,0,0.2);
+  border-radius: 12px;
+  padding: 10px 14px;
+  text-align: center;
+  min-width: 110px;
+  border: 2px solid transparent;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.bot.active-turn {
+  border-color: #ffd54f;
+  box-shadow: 0 0 12px #ffd54f88;
+}
+.bot .bot-name { font-weight: 600; margin-bottom: 6px; }
+.bot .bot-cards { display: flex; justify-content: center; gap: -2px; }
+.bot .card-back {
+  width: 28px;
+  height: 40px;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border: 2px solid #fff;
+  border-radius: 5px;
+  margin-left: -14px;
+}
+.bot .card-back:first-child { margin-left: 0; }
+.bot .count { margin-top: 4px; font-size: 13px; opacity: 0.85; }
+.bot .uno-flag {
+  display: inline-block;
+  margin-top: 4px;
+  background: var(--red);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.mid-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  margin: 20px 0;
+  position: relative;
+}
+
+.pile-area { display: flex; gap: 24px; align-items: center; }
+
+.pile {
+  width: 80px;
+  height: 112px;
+  border-radius: var(--card-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.draw-pile {
+  background: repeating-linear-gradient(45deg, #16213e, #16213e 6px, #1a1a2e 6px, #1a1a2e 12px);
+  border: 3px solid #fff;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s;
+}
+.draw-pile:hover { transform: scale(1.05); }
+.draw-pile.disabled { cursor: not-allowed; opacity: 0.6; }
+.pile-count {
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 12px;
+  position: absolute;
+  bottom: -10px;
+}
+
+.discard-pile { min-width: 80px; }
+
+.current-color {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+
+.card {
+  width: 80px;
+  height: 112px;
+  border-radius: var(--card-radius);
+  background: #fff;
+  color: #222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 800;
+  position: relative;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+  border: 3px solid #fff;
+  font-family: Georgia, serif;
+  font-style: italic;
+}
+.card::before, .card::after {
+  content: attr(data-label);
+  position: absolute;
+  font-size: 11px;
+  font-style: normal;
+}
+.card::before { top: 4px; left: 6px; }
+.card::after { bottom: 4px; right: 6px; transform: rotate(180deg); }
+
+.card.red { background: var(--red); color: #fff; }
+.card.yellow { background: var(--yellow); color: #222; }
+.card.green { background: var(--green); color: #fff; }
+.card.blue { background: var(--blue); color: #fff; }
+.card.wild {
+  background: linear-gradient(135deg, var(--red) 25%, var(--yellow) 25% 50%, var(--green) 50% 75%, var(--blue) 75%);
+  color: #fff;
+  text-shadow: 1px 1px 2px #000;
+}
+
+.log {
+  min-height: 20px;
+  text-align: center;
+  font-size: 14px;
+  opacity: 0.85;
+  margin-bottom: 14px;
+  min-height: 40px;
+}
+
+.player-area {
+  border-top: 1px solid rgba(255,255,255,0.15);
+  padding-top: 12px;
+}
+
+.player-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.uno-btn {
+  background: var(--red);
+  color: #fff;
+  animation: pulse 0.9s infinite;
+}
+.uno-btn.hidden { display: none; }
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 130px;
+}
+
+.hand .card {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.hand .card:hover { transform: translateY(-8px); }
+.hand .card.playable { box-shadow: 0 0 0 3px #ffd54f, 0 3px 6px rgba(0,0,0,0.4); }
+.hand .card.unplayable { opacity: 0.55; cursor: not-allowed; }
+.hand .card.unplayable:hover { transform: none; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.modal.hidden { display: none; }
+
+.modal-content {
+  background: #143d2b;
+  padding: 24px 32px;
+  border-radius: 14px;
+  text-align: center;
+  min-width: 260px;
+}
+
+.color-choices {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 16px;
+}
+.color-choice {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  cursor: pointer;
+}
+.color-choice.red { background: var(--red); }
+.color-choice.yellow { background: var(--yellow); }
+.color-choice.green { background: var(--green); }
+.color-choice.blue { background: var(--blue); }
+
+@media (max-width: 600px) {
+  .card, .pile { width: 60px; height: 84px; font-size: 20px; }
+  .mid-row { gap: 16px; }
+}
